@@ -269,8 +269,9 @@ class Connector_Google extends Connector_Base {
 		$params = array(
 			'response_type'          => 'code',
 			'redirect_uri'           => $oauth_handler->get_return_url( 'settings', false ),
-			'scope'                  => 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly',
-			'include_granted_scopes' => 'true',
+			// Send mail, and read the address of the account. No mailbox read scope.
+			// There is no include_granted_scopes: it would carry gmail.readonly from an older grant into the new token.
+			'scope'                  => 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email',
 			'state'                  => wp_create_nonce( Google_Oauth_Handler::STATE_NONCE_ACTION ),
 			'access_type'            => 'offline',
 			'prompt'                 => 'consent',

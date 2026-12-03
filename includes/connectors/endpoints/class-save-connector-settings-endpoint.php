@@ -4,6 +4,8 @@ namespace Gravity_Forms\Gravity_SMTP\Connectors\Endpoints;
 
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Base;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Factory;
+use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
+use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Logging\Debug\Debug_Logger;
 use Gravity_Forms\Gravity_SMTP\Data_Store\Plugin_Opts_Data_Store;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
@@ -54,6 +56,49 @@ class Save_Connector_Settings_Endpoint extends Endpoint {
 		return self::ACTION_NAME;
 	}
 
+	/**
+	 * Whether the supplied connector type is a registered connector.
+	 *
+	 * The list mirrors the one the settings screen registers (including the
+	 * gravitysmtp_connector_types filter), so third-party connectors remain
+	 * savable while reserved namespaces and unknown types are rejected.
+	 *
+	 * Connector names arrive from the UI in mixed case and separator styles
+	 * (e.g. "mailgun", "amazon", "SMTP2GO", "elastic_email"); normalize
+	 * before comparing against the registered connector keys.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param string $type the submitted connector type.
+	 *
+	 * @return bool
+	 */
+	protected function is_known_connector_type( $type ) {
+		$registered = Gravity_SMTP::container()->get( Connector_Service_Provider::REGISTERED_CONNECTORS );
+		$registered = apply_filters( 'gravitysmtp_connector_types', $registered );
+
+		$known = array_map( array( $this, 'normalize_connector_type' ), array_keys( $registered ) );
+
+		return in_array( $this->normalize_connector_type( $type ), $known, true );
+	}
+
+	/**
+	 * Normalize a connector type name for comparison: lowercase. Separator
+	 * styles are NOT normalized: the options store keys on the exact
+	 * connector name, so an alias like "elastic-email" must be rejected
+	 * rather than silently writing to a different option than the connector
+	 * reads.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param string $type the connector type name.
+	 *
+	 * @return string
+	 */
+	protected function normalize_connector_type( $type ) {
+		return strtolower( (string) $type );
+	}
+
 	public function handle() {
 		if ( ! $this->validate() ) {
 			wp_send_json_error( __( 'Missing required parameters.', 'gravitysmtp' ), 400 );
@@ -64,6 +109,14 @@ class Save_Connector_Settings_Endpoint extends Endpoint {
 		$no_validate    = filter_has_var( INPUT_POST, self::PARAM_NO_VALIDATE );
 		$type           = htmlspecialchars( $type );
 		$configured_key = sprintf( 'gsmtp_connector_configured_%s', $type );
+
+		// Connector settings are written to the gravitysmtp_<type> option, so
+		// an unvalidated type can address reserved namespaces (e.g. "config",
+		// the global plugin settings) or create arbitrary options.
+		if ( ! $this->is_known_connector_type( $type ) ) {
+			/* translators: %s: connector type */
+			wp_send_json_error( sprintf( __( 'Unknown connector type: %s', 'gravitysmtp' ), $type ), 400 );
+		}
 
 		// Snapshot state before writing so a failed credential validation below can
 		// roll back instead of leaving a half-applied primary/backup transition.

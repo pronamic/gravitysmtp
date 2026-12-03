@@ -3,6 +3,7 @@
 namespace Gravity_Forms\Gravity_SMTP\Assets;
 
 use Gravity_Forms\Gravity_SMTP\Environment\Environment_Details;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_Tools\Assets\Asset_Processor;
 use Gravity_Forms\Gravity_Tools\Service_Container;
 use Gravity_Forms\Gravity_Tools\Service_Provider;
@@ -71,7 +72,7 @@ class Assets_Service_Provider extends Service_Provider {
 	}
 
 	public function is_smtp_page() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;

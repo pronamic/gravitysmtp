@@ -103,6 +103,19 @@ abstract class Oauth_Callback_Handler extends Oauth_Handler_Base {
 	abstract protected function get_token_check_url();
 
 	/**
+	 * Get the provider URLs that can prove a stored token is still valid, in the order to try them.
+	 *
+	 * A provider gives more than one when tokens from an older connection have different scopes.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @return string[]
+	 */
+	protected function get_token_check_urls() {
+		return array( $this->get_token_check_url() );
+	}
+
+	/**
 	 * Process the OAuth callback from the provider, then redirect to a clean settings URL.
 	 *
 	 * Runs on admin_init so the single-use authorization code is exchanged one time,
@@ -469,10 +482,16 @@ abstract class Oauth_Callback_Handler extends Oauth_Handler_Base {
 			return false;
 		}
 
-		$response = wp_remote_get( $this->get_token_check_url(), array( 'headers' => $this->get_auth_headers( $token ) ) );
-		$code     = wp_remote_retrieve_response_code( $response );
+		$this->token_validity = false;
 
-		$this->token_validity = (int) $code === 200;
+		foreach ( $this->get_token_check_urls() as $url ) {
+			$response = wp_remote_get( $url, array( 'headers' => $this->get_auth_headers( $token ) ) );
+
+			if ( (int) wp_remote_retrieve_response_code( $response ) === 200 ) {
+				$this->token_validity = true;
+				break;
+			}
+		}
 
 		return $this->token_validity;
 	}

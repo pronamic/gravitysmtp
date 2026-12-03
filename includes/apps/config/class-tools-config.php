@@ -12,6 +12,7 @@ use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Logging\Endpoints\View_Log_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Logging\Logging_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Models\Debug_Log_Model;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_Tools\Config;
 use Gravity_Forms\Gravity_Tools\Logging\Log_Line;
@@ -37,7 +38,7 @@ class Tools_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -113,8 +114,9 @@ class Tools_Config extends Config {
 						'send_a_test'             => array(
 							'send_with_options' => array(),
 						),
-						'system_report'           => $this->get_system_report(),
-						'system_report_clipboard' => $this->get_clipboard_string(),
+						// React hides these screens by capability. The data must not reach the page without it.
+						'system_report'           => current_user_can( Roles::VIEW_TOOLS_SYSTEMREPORT ) ? $this->get_system_report() : array(),
+						'system_report_clipboard' => current_user_can( Roles::VIEW_TOOLS_SYSTEMREPORT ) ? $this->get_clipboard_string() : '',
 						'debug_log_settings'      => $this->get_debug_log_settings(),
 						'debug_log'               => array(
 							'ajax_grid_pagination_url' => trailingslashit( GF_GRAVITY_SMTP_PLUGIN_URL ) . 'includes/logging/endpoints/get-paginated-debug-log-items.php',
@@ -122,11 +124,11 @@ class Tools_Config extends Config {
 								'columns'            => $this->get_debug_log_columns(),
 								'column_style_props' => $this->get_debug_log_column_style_props(),
 								'data'               => array(
-									'value'   => $this->get_debug_log_data_rows(),
+									'value'   => current_user_can( Roles::VIEW_DEBUG_LOG ) ? $this->get_debug_log_data_rows() : array(),
 									'default' => $this->get_debug_log_demo_data_rows(),
 								),
 							),
-							'initial_row_count'        => isset( $count ) ? intval( $count ) : 0,
+							'initial_row_count'        => current_user_can( Roles::VIEW_DEBUG_LOG ) ? intval( $count ) : 0,
 							'initial_load_timestamp'   => current_time( 'mysql', true ),
 							'rows_per_page'            => $per_page,
 						),
@@ -882,7 +884,8 @@ class Tools_Config extends Config {
 		$link              = 'N/A';
 		$enabled           = ! ( $enabled === false || $enabled === 0 || $enabled === '0' || $enabled === 'false' );
 
-		if ( $enabled ) {
+		// The link contains the key that opens the debug log with no login. Give it only to debug log viewers.
+		if ( $enabled && current_user_can( Roles::VIEW_DEBUG_LOG ) ) {
 			$key = get_option( View_Log_Endpoint::OPTION_VERIFICATION_KEY );
 			$path = sprintf( 'admin-ajax.php?action=%s&key=%s', View_Log_Endpoint::ACTION_NAME, $key );
 			if ( $as_html ) {

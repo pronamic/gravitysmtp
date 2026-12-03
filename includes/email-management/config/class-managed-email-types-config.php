@@ -7,6 +7,7 @@ use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Email_Management\Email_Management_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_Tools\Config;
 use Gravity_Forms\Gravity_Tools\License\License_Statuses;
 use Gravity_Forms\Gravity_Tools\Updates\Updates_Service_Provider;
@@ -18,7 +19,7 @@ class Managed_Email_Types_Config extends Config {
 	protected $name               = 'gravitysmtp_admin_config';
 
 	public function should_enqueue() {
-		$page = filter_input( INPUT_GET, 'page', FILTER_DEFAULT );
+		$page = Admin_Page::get_current_page();
 
 		return is_admin() && $page === 'gravitysmtp-settings';
 	}

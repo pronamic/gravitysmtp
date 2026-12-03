@@ -37,7 +37,6 @@ return array(
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Connector_Factory' => $baseDir . '/includes/connectors/class-connector-factory.php',
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Connector_Service_Provider' => $baseDir . '/includes/connectors/class-connector-service-provider.php',
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Check_Background_Tasks_Endpoint' => $baseDir . '/includes/connectors/endpoints/class-check-background-tasks-endpoint.php',
-    'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Cleanup_Data_Endpoint' => $baseDir . '/includes/connectors/endpoints/class-cleanup-data-endpoint.php',
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Delete_Connector_Settings_Endpoint' => $baseDir . '/includes/connectors/endpoints/class-delete-connector-settings-endpoint.php',
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Get_Connector_Emails' => $baseDir . '/includes/connectors/endpoints/class-get-connector-emails-endpoint.php',
     'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Get_Single_Email_Data_Endpoint' => $baseDir . '/includes/connectors/endpoints/class-get-single-email-data-endpoint.php',

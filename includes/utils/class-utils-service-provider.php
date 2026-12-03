@@ -132,9 +132,16 @@ class Utils_Service_Provider extends Service_Provider {
 				return;
 			}
 
-			$new_attachments                          = $container->get( self::ATTACHMENTS_SAVER )->save_attachments( $email_id, $email_data['extra']['attachments'] );
-			$email_data['extra']['attachments_saved'] = true;
-			$email_data['extra']['attachments']       = $new_attachments;
+			$original_attachments                          = $email_data['extra']['attachments'];
+			$new_attachments                               = $container->get( self::ATTACHMENTS_SAVER )->save_attachments( $email_id, $original_attachments );
+			$email_data['extra']['attachments_saved']      = true;
+			$email_data['extra']['attachments']            = $new_attachments;
+
+			if ( count( $new_attachments ) < count( $original_attachments ) ) {
+				// Some attachments were not preserved (missing, outside the allowed
+				// directories, or a disallowed extension) — resending would omit them.
+				$email_data['extra']['attachments_incomplete'] = true;
+			}
 			/**
 			 * @var Event_Model $events
 			 */

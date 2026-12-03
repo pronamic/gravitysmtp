@@ -9,6 +9,7 @@ use Gravity_Forms\Gravity_SMTP\Data_Store\Data_Store_Router;
 use Gravity_Forms\Gravity_SMTP\Feature_Flags\Feature_Flag_Manager;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Models\Event_Model;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
 use Gravity_Forms\Gravity_Tools\Config;
 use Gravity_Forms\Gravity_Tools\Config_Data_Parser;
@@ -47,7 +48,7 @@ class Dashboard_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -198,6 +199,9 @@ class Dashboard_Config extends Config {
 			),
 			'integrations_url' => admin_url( 'admin.php?page=gravitysmtp-settings&tab=integrations&integration=%1$s' ),
 			'source_icons_url' => trailingslashit( GF_GRAVITY_SMTP_PLUGIN_URL ) . 'assets/images/plugin-icons/',
+			'source_icons'     => array_map( function ( $file ) {
+				return basename( $file, '-92.png' );
+			}, (array) glob( trailingslashit( GF_GRAVITY_SMTP_PLUGIN_PATH ) . 'assets/images/plugin-icons/*-92.png' ) ),
 			'rankings'         => array(
 				'your_integrations' => $this->get_your_integrations_info(),
 				'sources'           => $this->get_top_sending_sources(),
@@ -482,33 +486,17 @@ class Dashboard_Config extends Config {
 			);
 		}
 
-		usort( $return, function ( $a, $b ) {
-			if ( $a['is_primary'] && $b['is_primary'] ) {
+		// Primary first, then backup. The rest keep the order of the data map, which is alphabetical.
+		$ranks = array_map( function ( $item ) {
+			if ( $item['is_primary'] ) {
 				return 0;
 			}
 
-			if ( $a['is_backup'] && $b['is_backup'] ) {
-				return 0;
-			}
+			return $item['is_backup'] ? 1 : 2;
+		}, $return );
+		$order = array_keys( $return );
 
-			if ( $a['is_primary'] && $b['is_backup'] ) {
-				return - 1;
-			}
-
-			if ( $a['is_backup'] && $b['is_primary'] ) {
-				return 1;
-			}
-
-			if ( $a['is_primary'] ) {
-				return - 1;
-			}
-
-			if ( $a['is_backup'] ) {
-				return - 1;
-			}
-
-			return 1;
-		} );
+		array_multisort( $ranks, $order, $return );
 
 		return $return;
 	}

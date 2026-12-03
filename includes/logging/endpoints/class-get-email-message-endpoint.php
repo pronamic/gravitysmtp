@@ -12,7 +12,7 @@ class Get_Email_Message_Endpoint extends Endpoint {
 
 	const ACTION_NAME = 'get_email_message';
 
-	protected $minimum_cap = Roles::VIEW_EMAIL_LOG_DETAILS;
+	protected $minimum_cap = Roles::VIEW_EMAIL_LOG_PREVIEW;
 
 	/**
 	 * @var Event_Model

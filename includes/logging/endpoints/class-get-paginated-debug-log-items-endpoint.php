@@ -2,6 +2,7 @@
 
 namespace Gravity_Forms\Gravity_SMTP\Logging\Endpoints;
 
+use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Models\Debug_Log_Model;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_Tools\Endpoints\Endpoint;
@@ -57,15 +58,12 @@ class Get_Paginated_Debug_Log_Items_Endpoint extends Endpoint {
 		}
 
 		$requested_page = intval( $requested_page );
-		$offset         = ( $requested_page - 1 ) * $per_page;
 
 		if ( ! $max_date ) {
 			$max_date = date( 'Y-m-d H:i:s', time() );
 		}
 
-		if ( empty( $per_page ) ) {
-			$per_page = 20;
-		}
+		$per_page = Save_Plugin_Settings_Endpoint::sanitize_per_page( $per_page );
 
 		$rows            = $this->events->paginate( $requested_page, $per_page, $max_date, $search_term, $search_type, $priority );
 		$count           = $this->events->count( $search_term, $search_type, $priority );

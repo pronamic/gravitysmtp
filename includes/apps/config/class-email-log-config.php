@@ -10,6 +10,7 @@ use Gravity_Forms\Gravity_SMTP\Enums\Integration_Enum;
 use Gravity_Forms\Gravity_SMTP\Enums\Status_Enum;
 use Gravity_Forms\Gravity_SMTP\Feature_Flags\Feature_Flag_Manager;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_Tools\Config;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
@@ -28,7 +29,7 @@ class Email_Log_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -1579,10 +1580,6 @@ class Email_Log_Config extends Config {
 		$search_type = filter_input( INPUT_GET, 'search_type' );
 		$filters     = filter_input( INPUT_GET, 'filters' );
 
-		if ( ! empty( $search_term ) ) {
-			$search_term = htmlspecialchars( $search_term );
-		}
-
 		if ( ! empty( $search_type ) ) {
 			$search_type = htmlspecialchars( $search_type );
 		}
@@ -1648,10 +1645,6 @@ class Email_Log_Config extends Config {
 		$search_term = filter_input( INPUT_GET, 'search_term' );
 		$search_type = filter_input( INPUT_GET, 'search_type' );
 		$filters     = filter_input( INPUT_GET, 'filters' );
-
-		if ( ! empty( $search_term ) ) {
-			$search_term = htmlspecialchars( $search_term );
-		}
 
 		if ( ! empty( $search_type ) ) {
 			$search_type = htmlspecialchars( $search_type );

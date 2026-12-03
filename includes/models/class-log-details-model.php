@@ -5,6 +5,7 @@ namespace Gravity_Forms\Gravity_SMTP\Models;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Data_Store\Plugin_Opts_Data_Store;
+use Gravity_Forms\Gravity_SMTP\Enums\Integration_Enum;
 use Gravity_Forms\Gravity_SMTP\Enums\Status_Enum;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_Tools\Utils\Utils_Service_Provider;
@@ -246,7 +247,7 @@ class Log_Details_Model {
 				'status' => Status_Enum::indicator( $row['status'] ),
 				'hasDot' => false,
 			),
-			'service'               => empty( $map[ $row['service'] ] ) ? $row['service'] : $map[ $row['service'] ],
+			'service'               => empty( $map[ $row['service'] ] ) ? Integration_Enum::title( $row['service'] ) : $map[ $row['service'] ],
 			'has_attachment'        => isset( $extra['attachments'] ) && is_array( $extra['attachments'] ) ? count( $extra['attachments'] ) : 0,
 			'attachments'           => isset( $extra['attachments'] ) ? $this->get_attachments( $extra['attachments'] ) : array(),
 			'log_id'                => $row['id'],

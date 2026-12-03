@@ -6,7 +6,6 @@ use Gravity_Forms\Gravity_SMTP\Apps\Config\Tools_Config;
 use Gravity_Forms\Gravity_SMTP\Connectors\Config\Connector_Config;
 use Gravity_Forms\Gravity_SMTP\Connectors\Config\Connector_Endpoints_Config;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Check_Background_Tasks_Endpoint;
-use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Cleanup_Data_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Delete_Connector_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Get_Connector_Emails;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Get_Single_Email_Data_Endpoint;
@@ -49,6 +48,7 @@ use Gravity_Forms\Gravity_SMTP\Models\Event_Model;
 use Gravity_Forms\Gravity_SMTP\Models\Hydrators\Hydrator_Factory;
 use Gravity_Forms\Gravity_SMTP\Models\Log_Details_Model;
 use Gravity_Forms\Gravity_SMTP\Models\Notifications_Model;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
 use Gravity_Forms\Gravity_Tools\Logging\DB_Logging_Provider;
@@ -79,7 +79,6 @@ class Connector_Service_Provider extends Config_Service_Provider {
 	const ZOHO_OAUTH_HANDLER      = 'zoho_oauth_handler';
 
 	const SEND_TEST_ENDPOINT                 = 'send_test_endpoint';
-	const CLEANUP_DATA_ENDPOINT              = 'cleanup_data_endpoint';
 	const SAVE_CONNECTOR_SETTINGS_ENDPOINT   = 'save_connector_settings_endpoint';
 	const DELETE_CONNECTOR_SETTINGS_ENDPOINT = 'delete_connector_settings_endpoint';
 	const SAVE_PLUGIN_SETTINGS_ENDPOINT      = 'save_plugin_settings_endpoint';
@@ -239,10 +238,6 @@ class Connector_Service_Provider extends Config_Service_Provider {
 			return new Delete_Connector_Settings_Endpoint( $container->get( self::DATA_STORE_OPTS ), $container->get( self::DATA_STORE_PLUGIN_OPTS ), $container->get( self::CONNECTOR_FACTORY ) );
 		} );
 
-		$this->container->add( self::CLEANUP_DATA_ENDPOINT, function () use ( $container ) {
-			return new Cleanup_Data_Endpoint( $container->get( self::DATA_STORE_PLUGIN_OPTS ) );
-		} );
-
 		$this->container->add( self::SAVE_PLUGIN_SETTINGS_ENDPOINT, function () use ( $container ) {
 			return new Save_Plugin_Settings_Endpoint( $container->get( self::DATA_STORE_PLUGIN_OPTS ), $container->get( Updates_Service_Provider::LICENSE_API_CONNECTOR ) );
 		} );
@@ -288,7 +283,7 @@ class Connector_Service_Provider extends Config_Service_Provider {
 
 	public function init( \Gravity_Forms\Gravity_Tools\Service_Container $container ) {
 		add_action( 'init', function () use ( $container ) {
-			$page = filter_input( INPUT_GET, 'page' );
+			$page = Admin_Page::get_current_page();
 
 			if ( $page !== 'gravitysmtp-settings' ) {
 				return;
@@ -515,10 +510,6 @@ class Connector_Service_Provider extends Config_Service_Provider {
 			wp_safe_redirect( $return_url );
 		} );
 
-		add_action( 'wp_ajax_' . Cleanup_Data_Endpoint::ACTION_NAME, function () use ( $container ) {
-			$container->get( self::CLEANUP_DATA_ENDPOINT )->handle();
-		} );
-
 		add_action( 'wp_ajax_' . Send_Test_Endpoint::ACTION_NAME, function () use ( $container ) {
 			$container->get( self::SEND_TEST_ENDPOINT )->handle();
 		} );
@@ -586,7 +577,7 @@ class Connector_Service_Provider extends Config_Service_Provider {
 	private function register_connector_data() {
 		$is_ajax = defined( 'DOING_AJAX' ) && DOING_AJAX;
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		$gf_page = filter_input( INPUT_GET, 'gf_page' );
 
@@ -651,6 +642,18 @@ class Connector_Service_Provider extends Config_Service_Provider {
 			$name_map[ $connector_data['name'] ] = $connector_data['title'];
 			$data_map[ $connector_data['name'] ] = $connector_data;
 		}
+
+		// Sort alphabetically by title, keeping Custom SMTP last. Lists made from this map get the same order.
+		uasort( $data_map, function ( $a, $b ) {
+			$a_is_custom = $a['name'] === 'generic';
+			$b_is_custom = $b['name'] === 'generic';
+
+			if ( $a_is_custom !== $b_is_custom ) {
+				return $a_is_custom ? 1 : - 1;
+			}
+
+			return strcasecmp( $a['title'], $b['title'] );
+		} );
 
 		$this->container->add( self::NAME_MAP, $name_map );
 		$this->container->add( self::CONNECTOR_DATA_MAP, $data_map );

@@ -13,7 +13,7 @@ class Log_Item_Endpoint extends Endpoint {
 
 	const ACTION_NAME = 'log_debug_item';
 
-	protected $minimum_cap = Roles::EDIT_EMAIL_LOG;
+	protected $minimum_cap = Roles::EDIT_DEBUG_LOG;
 
 	/**
 	 * @var Debug_Logger

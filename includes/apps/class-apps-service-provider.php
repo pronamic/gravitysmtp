@@ -15,6 +15,7 @@ use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoin
 use Gravity_Forms\Gravity_SMTP\Feature_Flags\Feature_Flag_Manager;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Models\Suppressed_Emails_Model;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
 use Gravity_Forms\Gravity_Tools\Apps\Registers_Apps;
 use Gravity_Forms\Gravity_Tools\Providers\Config_Service_Provider;
@@ -57,7 +58,7 @@ class App_Service_Provider extends Config_Service_Provider {
 
 		$this->container->add( self::SHOULD_ENQUEUE_SETUP_WIZARD, function () use ( $container ) {
 			return function () {
-				$page = filter_input( INPUT_GET, 'page' );
+				$page = Admin_Page::get_current_page();
 
 				if ( ! is_string( $page ) ) {
 					return false;
@@ -217,7 +218,7 @@ class App_Service_Provider extends Config_Service_Provider {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -229,7 +230,7 @@ class App_Service_Provider extends Config_Service_Provider {
 	}
 
 	public function should_enqueue_activity_log() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -241,7 +242,7 @@ class App_Service_Provider extends Config_Service_Provider {
 	}
 
 	public function should_enqueue_settings() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -253,7 +254,7 @@ class App_Service_Provider extends Config_Service_Provider {
 	}
 
 	public function should_enqueue_tools() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -265,7 +266,7 @@ class App_Service_Provider extends Config_Service_Provider {
 	}
 
 	public function should_enqueue_suppression() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;

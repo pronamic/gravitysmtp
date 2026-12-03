@@ -5,6 +5,7 @@ namespace Gravity_Forms\Gravity_SMTP\Apps\Config;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
 use Gravity_Forms\Gravity_Tools\Config;
@@ -22,7 +23,7 @@ class Settings_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -131,6 +132,9 @@ class Settings_Config extends Config {
 								'set_primary_integration'     => __( '%1$s set as primary integration', 'gravitysmtp' ),
 								/* translators: %1$s is the integration name */
 								'set_backup_integration'      => __( '%1$s set as backup integration', 'gravitysmtp' ),
+								'remove_as_backup'            => __( 'Remove As Backup', 'gravitysmtp' ),
+								/* translators: %1$s: integration title. */
+								'removed_backup_integration'  => __( '%1$s removed as backup integration', 'gravitysmtp' ),
 								'primary_remove_heading'      => __( 'Remove Primary Integration', 'gravitysmtp' ),
 								'primary_remove_content'      => __( 'Are you sure you want to remove your primary email integration? Its settings will be permanently deleted. To continue sending emails via Gravity SMTP, you will need to enable a backup integration or set and enable a new primary integration.', 'gravitysmtp' ),
 								/* translators: %1$s is the integration name */

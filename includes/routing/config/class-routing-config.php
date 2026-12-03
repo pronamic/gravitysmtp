@@ -6,6 +6,7 @@ use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Base;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Enums\Connector_Status_Enum;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Routing\Endpoints\Save_Routing_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Routing\Settings_to_Conditionals_Parser;
 use Gravity_Forms\Gravity_SMTP\Users\Roles;
@@ -22,7 +23,7 @@ class Routing_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		return is_string( $page ) && htmlspecialchars( $page ) === 'gravitysmtp-settings';
 	}

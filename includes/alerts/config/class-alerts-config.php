@@ -7,6 +7,8 @@ use Gravity_Forms\Gravity_SMTP\Apps\Endpoints\Get_Dashboard_Data_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
+use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_SMTP\Utils\Booliesh;
 use Gravity_Forms\Gravity_Tools\Config;
 
@@ -35,7 +37,7 @@ class Alerts_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -69,7 +71,7 @@ class Alerts_Config extends Config {
 				'alerts_box_heading'                 => __( 'Alerts Settings', 'gravitysmtp' ),
 				'notify_heading'                     => __( 'When to Notify', 'gravitysmtp' ),
 				'email_request_fails_label'          => __( 'Email send request fails', 'gravitysmtp' ),
-				'email_request_fails_help_text'      => __( 'Enable this option send an alert when an email send attempt fails for any reason.', 'gravitysmtp' ),
+				'email_request_fails_help_text'      => __( 'Enable this option to send an alert when an email send attempt fails for any reason.', 'gravitysmtp' ),
 				'alert_threshold_count_label'        => __( 'Failure Amount', 'gravitysmtp' ),
 				'alert_threshold_count_help_text'    => __( 'The number of failures to trigger an alert.', 'gravitysmtp' ),
 				'alert_threshold_interval_label'     => __( 'Alert Rate', 'gravitysmtp' ),
@@ -142,8 +144,13 @@ class Alerts_Config extends Config {
 		$alert_threshold_count				     = isset( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_ALERT_THRESHOLD_COUNT ] ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_ALERT_THRESHOLD_COUNT ] : 5;
 		$alert_threshold_interval				 = isset( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_ALERT_THRESHOLD_INTERVAL ] ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_ALERT_THRESHOLD_INTERVAL ] : 5;
 
-		$slack_alerts  = ! empty( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_SLACK_ALERTS ] ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_SLACK_ALERTS ] : array( $this->empty_slack_item() );
-		$twilio_alerts = ! empty( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_TWILIO_ALERTS ] ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_TWILIO_ALERTS ] : array( $this->empty_twilio_item() );
+		// Saved alert items contain webhook URLs and auth tokens; include them
+		// only for users who can view the corresponding alert settings.
+		$can_view_slack  = current_user_can( Roles::VIEW_ALERTS_SLACK_SETTINGS );
+		$can_view_twilio = current_user_can( Roles::VIEW_ALERTS_TWILIO_SETTINGS );
+
+		$slack_alerts  = ( $can_view_slack && ! empty( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_SLACK_ALERTS ] ) ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_SLACK_ALERTS ] : array( $this->empty_slack_item() );
+		$twilio_alerts = ( $can_view_twilio && ! empty( $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_TWILIO_ALERTS ] ) ) ? $alerts_settings[ Save_Alerts_Settings_Endpoint::PARAM_TWILIO_ALERTS ] : array( $this->empty_twilio_item() );
 
 		// Fix boolean strings
 		foreach ( $twilio_alerts as $key => $values ) {

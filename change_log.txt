@@ -1,3 +1,13 @@
+### 2.3.7 | 2026-12-02
+- Added security enhancements.
+- Added a Remove As Backup action to the integration menu.
+- Fixed an issue where later pages of the Email Log, Debug Log, and Suppressions lists can repeat or skip rows when a custom rows per page setting is used.
+- Fixed an issue where the Email Log search finds no results for terms with quotes, ampersands, or angle brackets.
+- Fixed an issue where the Integrations screen can show a primary or backup integration that is not used to send email.
+- Fixed an issue where the Select All button shows on the Email Log and Suppressions pages when all rows fit on one page.
+- Fixed minor display issues in the Email Log, the Dashboard, and the Alerts settings.
+- Updated the Google / Gmail integration to request fewer account permissions when connecting.
+
 ### 2.3.6 | 2026-11-20
 - Fixed an issue where HTML emails sent with the Microsoft integration can show quoted-printable codes and broken HTML.
 

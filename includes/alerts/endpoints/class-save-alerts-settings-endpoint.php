@@ -49,9 +49,88 @@ class Save_Alerts_Settings_Endpoint extends Endpoint {
 
 		$settings = filter_input( INPUT_POST, self::PARAM_SETTINGS, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 
+		// The response is the submitted settings only. The preserved values below must not go back to the user.
+		$response = $settings;
+
+		$settings = $this->preserve_hidden_channel_settings( $settings );
+		$settings = $this->preserve_uneditable_channel_settings( $settings );
+
 		$this->plugin_data_store->save( self::PARAM_SETTINGS, $settings );
 
-		wp_send_json_success( $settings );
+		wp_send_json_success( $response );
+	}
+
+	/**
+	 * Preserve channel items the user cannot view.
+	 *
+	 * Users without a channel's view capability receive blank items in the
+	 * page configuration, and the settings form submits both channel lists.
+	 * Without this, saving a visible channel would replace the stored items
+	 * of a hidden channel with the blank ones. Preserved values are not
+	 * merged into the response.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param array $settings the submitted alert settings.
+	 *
+	 * @return array
+	 */
+	protected function preserve_hidden_channel_settings( $settings ) {
+		$stored = $this->plugin_data_store->get( self::PARAM_SETTINGS, 'config', array() );
+		$stored = is_array( $stored ) ? $stored : array();
+
+		if ( ! current_user_can( Roles::VIEW_ALERTS_SLACK_SETTINGS ) ) {
+			$settings[ self::PARAM_SLACK_ALERTS ] = isset( $stored[ self::PARAM_SLACK_ALERTS ] ) ? $stored[ self::PARAM_SLACK_ALERTS ] : array();
+		}
+
+		if ( ! current_user_can( Roles::VIEW_ALERTS_TWILIO_SETTINGS ) ) {
+			$settings[ self::PARAM_TWILIO_ALERTS ] = isset( $stored[ self::PARAM_TWILIO_ALERTS ] ) ? $stored[ self::PARAM_TWILIO_ALERTS ] : array();
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Keep the stored settings of each channel that the user cannot edit.
+	 *
+	 * The edit alerts capability lets a user change the general alert settings. The enabled
+	 * state and the items of a channel (webhook URLs, auth tokens, phone numbers) also need
+	 * the edit capability of that channel. The form submits both channels on each save, so
+	 * the submitted values of a channel are ignored when the user does not have its capability.
+	 * Preserved values are not merged into the response.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param array $settings The submitted alert settings.
+	 *
+	 * @return array
+	 */
+	protected function preserve_uneditable_channel_settings( $settings ) {
+		$stored = $this->plugin_data_store->get( self::PARAM_SETTINGS, 'config', array() );
+		$stored = is_array( $stored ) ? $stored : array();
+
+		$channels = array(
+			Roles::EDIT_ALERTS_SLACK_SETTINGS  => array(
+				self::PARAM_SLACK_ALERTS_ENABLED => 'false',
+				self::PARAM_SLACK_ALERTS         => array(),
+			),
+			Roles::EDIT_ALERTS_TWILIO_SETTINGS => array(
+				self::PARAM_TWILIO_ALERTS_ENABLED => 'false',
+				self::PARAM_TWILIO_ALERTS         => array(),
+			),
+		);
+
+		foreach ( $channels as $capability => $defaults ) {
+			if ( current_user_can( $capability ) ) {
+				continue;
+			}
+
+			foreach ( $defaults as $key => $default ) {
+				$settings[ $key ] = isset( $stored[ $key ] ) ? $stored[ $key ] : $default;
+			}
+		}
+
+		return $settings;
 	}
 
 }

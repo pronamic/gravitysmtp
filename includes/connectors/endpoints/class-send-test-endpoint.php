@@ -3,6 +3,7 @@
 namespace Gravity_Forms\Gravity_SMTP\Connectors\Endpoints;
 
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Factory;
+use Gravity_Forms\Gravity_SMTP\Handler\Mail_Handler;
 use Gravity_Forms\Gravity_SMTP\Data_Store\Plugin_Opts_Data_Store;
 use Gravity_Forms\Gravity_SMTP\Logging\Debug\Debug_Logger;
 use Gravity_Forms\Gravity_SMTP\Models\Event_Model;
@@ -164,6 +165,11 @@ class Send_Test_Endpoint extends Endpoint {
 	public function handle() {
 		if ( ! $this->validate() ) {
 			wp_send_json_error( __( 'Missing required parameters.', 'gravitysmtp' ), 400 );
+		}
+
+		// With no primary or backup integration, wp_mail() is the WordPress mailer and does not use the selected integration.
+		if ( ! Mail_Handler::is_minimally_configured() ) {
+			wp_send_json_error( __( 'Set a primary or backup integration before you send a test email.', 'gravitysmtp' ), 400 );
 		}
 
 		$this->override_error_handling();

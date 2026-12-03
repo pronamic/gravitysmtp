@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit51abcdc9aff1abf99ba4af149c42688d
+class ComposerStaticInitffd87cc9e65c705fb838056315620d7f
 {
     public static $files = array (
         'de106312193d3b5d7e278f8e63c27774' => __DIR__ . '/../..' . '/includes/functions_include.php',
@@ -42,7 +42,6 @@ class ComposerStaticInit51abcdc9aff1abf99ba4af149c42688d
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Connector_Factory' => __DIR__ . '/../..' . '/includes/connectors/class-connector-factory.php',
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Connector_Service_Provider' => __DIR__ . '/../..' . '/includes/connectors/class-connector-service-provider.php',
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Check_Background_Tasks_Endpoint' => __DIR__ . '/../..' . '/includes/connectors/endpoints/class-check-background-tasks-endpoint.php',
-        'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Cleanup_Data_Endpoint' => __DIR__ . '/../..' . '/includes/connectors/endpoints/class-cleanup-data-endpoint.php',
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Delete_Connector_Settings_Endpoint' => __DIR__ . '/../..' . '/includes/connectors/endpoints/class-delete-connector-settings-endpoint.php',
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Get_Connector_Emails' => __DIR__ . '/../..' . '/includes/connectors/endpoints/class-get-connector-emails-endpoint.php',
         'Gravity_Forms\\Gravity_SMTP\\Connectors\\Endpoints\\Get_Single_Email_Data_Endpoint' => __DIR__ . '/../..' . '/includes/connectors/endpoints/class-get-single-email-data-endpoint.php',
@@ -285,7 +284,7 @@ class ComposerStaticInit51abcdc9aff1abf99ba4af149c42688d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit51abcdc9aff1abf99ba4af149c42688d::$classMap;
+            $loader->classMap = ComposerStaticInitffd87cc9e65c705fb838056315620d7f::$classMap;
 
         }, null, ClassLoader::class);
     }

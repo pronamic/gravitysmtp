@@ -76,14 +76,6 @@ class Zoho_Oauth_Handler extends Oauth_Callback_Handler {
 		return '';
 	}
 
-	protected function request_refreshed_token( $refresh_token ) {
-		$args                 = $this->get_refresh_request_body( $refresh_token );
-		$args['redirect_uri'] = $this->get_return_url( 'settings', true );
-
-		// Zoho expects the refresh parameters in the query string.
-		return wp_remote_post( add_query_arg( $args, $this->get_refresh_url() ), array( 'body' => array() ) );
-	}
-
 	public function get_refresh_url() {
 		return esc_url( $this->get_accounts_url() . '/oauth/v2/token' );
 	}

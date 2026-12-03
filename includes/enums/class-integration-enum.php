@@ -12,74 +12,38 @@ class Integration_Enum {
 	 * @return string
 	 */
 	public static function title( $service ) {
-		$title = '';
+		// The keys are the connector names. Some old log rows have the other keys.
+		$titles = array(
+			'amazon'        => 'Amazon SES',
+			'amazon-ses'    => 'Amazon SES',
+			'brevo'         => 'Brevo',
+			'cloudflare'    => 'Cloudflare',
+			'generic'       => 'Custom SMTP',
+			'elastic_email' => 'Elastic Email',
+			'emailit'       => 'Emailit',
+			'google'        => 'Google',
+			'mailchimp'     => 'Mailchimp',
+			'mailersend'    => 'MailerSend',
+			'mailgun'       => 'Mailgun',
+			'mailjet'       => 'Mailjet',
+			'mailtrap'      => 'Mailtrap',
+			'mandrill'      => 'Mandrill',
+			'microsoft'     => 'Microsoft',
+			'outlook'       => 'Outlook',
+			'phpmail'       => 'PHP Mail',
+			'postmark'      => 'Postmark',
+			'resend'        => 'Resend',
+			'sendgrid'      => 'SendGrid',
+			'smtp2go'       => 'SMTP2GO',
+			'smtpcom'       => 'SMTP.com',
+			'sparkpost'     => 'SparkPost',
+			'zoho'          => 'Zoho Mail',
+			'zoho-mail'     => 'Zoho Mail',
+			'wp_mail'       => 'WordPress',
+		);
 
-		switch ( $service ) {
-			case 'amazon-ses':
-				$title = 'Amazon SES';
-				break;
-			case 'brevo':
-				$title = 'Brevo';
-				break;
-			case 'cloudflare':
-				$title = 'Cloudflare';
-				break;
-			case 'generic':
-				$title = 'Custom SMTP';
-				break;
-			case 'elastic_email':
-				$title = 'Elastic Email';
-				break;
-			case 'emailit':
-				$title = 'Emailit';
-				break;
-			case 'google':
-				$title = 'Google';
-				break;
-			case 'mailchimp':
-				$title = 'Mailchimp';
-				break;
-			case 'mailersend':
-				$title = 'MailerSend';
-				break;
-			case 'mailgun':
-				$title = 'Mailgun';
-				break;
-			case 'mailjet':
-				$title = 'Mailjet';
-				break;
-			case 'mandrill':
-				$title = 'Mandrill';
-				break;
-			case 'microsoft':
-				$title = 'Microsoft';
-				break;
-			case 'outlook':
-				$title = 'Outlook';
-				break;
-			case 'postmark':
-				$title = 'Postmark';
-				break;
-			case 'resend':
-				$title = 'Resend';
-				break;
-			case 'sendgrid':
-				$title = 'SendGrid';
-				break;
-			case 'smtp2go':
-				$title = 'SMTP2GO';
-				break;
-			case 'sparkpost':
-				$title = 'Sparkpost';
-				break;
-			case 'zoho-mail':
-				$title = 'Zoho';
-				break;
-			case 'wp_mail':
-				$title = 'WordPress';
-				break;
-		}
-		return $title;
+		// An unknown service shows its key, so the text is not empty.
+		return isset( $titles[ $service ] ) ? $titles[ $service ] : (string) $service;
 	}
 
 	/**

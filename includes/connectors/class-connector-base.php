@@ -3,6 +3,7 @@
 namespace Gravity_Forms\Gravity_SMTP\Connectors;
 
 use Gravity_Forms\Gravity_SMTP\Data_Store\Data_Store_Router;
+use Gravity_Forms\Gravity_SMTP\Enums\Connector_Status_Enum;
 use Gravity_Forms\Gravity_SMTP\Logging\Debug\Debug_Logger;
 use Gravity_Forms\Gravity_SMTP\Logging\Log\Logger;
 use Gravity_Forms\Gravity_SMTP\Data_Store\Data_Store;
@@ -867,11 +868,11 @@ abstract class Connector_Base {
 	 * @return mixed
 	 */
 	protected function get_setting( $setting_name, $default = null ) {
+		// The status maps are the source that the mail handler uses. Read them here also, so the UI shows the same state.
 		if ( $setting_name === self::SETTING_IS_BACKUP || $setting_name === self::SETTING_IS_PRIMARY ) {
-			$const_setting = $this->check_for_connector_status_flag( $setting_name );
-			if ( ! empty( $const_setting ) ) {
-				return $const_setting === $this->name;
-			}
+			$status = $setting_name === self::SETTING_IS_PRIMARY ? Connector_Status_Enum::PRIMARY : Connector_Status_Enum::BACKUP;
+
+			return $this->data_store->get_connector_status_of_type( $status ) === $this->name;
 		}
 
 		return $this->data_store->get_setting( $this->name, $setting_name, $default );
@@ -898,16 +899,6 @@ abstract class Connector_Base {
 		}
 
 		return $return;
-	}
-
-	private function check_for_connector_status_flag( $setting_name ) {
-		$const_check = $setting_name === self::SETTING_IS_PRIMARY ? 'GRAVITYSMTP_INTEGRATION_PRIMARY' : 'GRAVITYSMTP_INTEGRATION_BACKUP';
-
-		if ( defined( $const_check ) ) {
-			return constant( $const_check );
-		}
-
-		return false;
 	}
 
 	/**

@@ -92,8 +92,8 @@ class Debug_Log_Model {
 
 		if ( ! empty( $search_term ) ) {
 			$search_clause = $wpdb->prepare(
-				"WHERE `line` LIKE '%%%s%%'",
-				$search_term
+				'WHERE `line` LIKE %s',
+				'%' . $wpdb->esc_like( $search_term ) . '%'
 			);
 		}
 
@@ -111,7 +111,7 @@ class Debug_Log_Model {
 		$sql = "SELECT COUNT(1) as 'count' FROM $table_name $search_clause $priority_clause;";
 		$results = $wpdb->get_row( $sql, ARRAY_A );
 
-		return $results['count'];
+		return (int) $results['count'];
 	}
 
 	public function paginate( $page, $per_page, $max_date = false, $search_term = null, $search_type = null, $priority = null ) {
@@ -127,8 +127,8 @@ class Debug_Log_Model {
 
 		if ( ! empty( $search_term ) ) {
 			$search_clause = $wpdb->prepare(
-				"`line` LIKE '%%%s%%' AND",
-				$search_term
+				'`line` LIKE %s AND',
+				'%' . $wpdb->esc_like( $search_term ) . '%'
 			);
 		}
 

@@ -207,7 +207,7 @@ class Event_Model {
 		$search_clause = null;
 
 		if ( ! empty( $search_term ) ) {
-			$search_clause = $this->get_search_clause( $search_term, $search_type );
+			$search_clause = $this->get_search_clause_for_all_forms( $search_term, $search_type );
 			$search_clause = 'WHERE ' . preg_replace( '/ AND$/', '', $search_clause );
 		}
 
@@ -225,7 +225,7 @@ class Event_Model {
 		$sql     = "SELECT COUNT(1) as 'count' FROM $table_name $search_clause $filter_clause;";
 		$results = $wpdb->get_row( $sql, ARRAY_A );
 
-		return $results['count'];
+		return (int) $results['count'];
 	}
 
 	public function paginate( $page, $per_page, $max_date = false, $search_term = null, $search_type = null, $sort_by = null, $sort_order = null, $filters = array() ) {
@@ -253,7 +253,7 @@ class Event_Model {
 		$search_clause = null;
 
 		if ( ! empty( $search_term ) ) {
-			$search_clause = $this->get_search_clause( $search_term, $search_type );
+			$search_clause = $this->get_search_clause_for_all_forms( $search_term, $search_type );
 		}
 
 		$filter_clause = null;
@@ -274,35 +274,88 @@ class Event_Model {
 		return $this->hydrate( $results );
 	}
 
+	/**
+	 * Get the search clause for a term, with the correct form of the term for each column.
+	 *
+	 * Subjects are raw text. HTML message bodies can have escaped characters, so they are searched for the raw
+	 * and the escaped term. The extra column is a serialized array. Its structure has double quotes in each
+	 * row, so it is searched for the escaped term only, the same as before 2.3.7.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param string $search_term The raw search term.
+	 * @param string $search_type The search type.
+	 *
+	 * @return string
+	 */
+	private function get_search_clause_for_all_forms( $search_term, $search_type ) {
+		$escaped_term = htmlspecialchars( $search_term, ENT_QUOTES );
+
+		// A term with no special character has one form. The search is then the same for all columns.
+		if ( $escaped_term === $search_term ) {
+			return $this->get_search_clause( $search_term, $search_type );
+		}
+
+		switch ( $search_type ) {
+			case 'subject':
+				$searches = array( array( $search_term, 'subject' ) );
+				break;
+			case 'content':
+				$searches = array( array( $search_term, 'content' ), array( $escaped_term, 'content' ) );
+				break;
+			case 'email_and_headers':
+				$searches = array( array( $escaped_term, 'email_and_headers' ) );
+				break;
+			default:
+				$searches = array(
+					array( $search_term, 'subject' ),
+					array( $search_term, 'content' ),
+					array( $escaped_term, 'content' ),
+					array( $escaped_term, 'email_and_headers' ),
+				);
+		}
+
+		$clauses = array();
+
+		foreach ( $searches as $search ) {
+			$clauses[] = preg_replace( '/ AND$/', '', $this->get_search_clause( $search[0], $search[1] ) );
+		}
+
+		return '( ' . implode( ' OR ', $clauses ) . ' ) AND';
+	}
+
 	private function get_search_clause( $search_term, $search_type ) {
 		global $wpdb;
-		$table_name = $this->get_table_name();
+
+		// Escape LIKE wildcards inside the term, then wrap it in the intended
+		// surrounding wildcards so % and _ in user input match literally.
+		$like = '%' . $wpdb->esc_like( $search_term ) . '%';
 
 		switch ( $search_type ) {
 			case 'email_and_headers':
 				$prepared_sql = $wpdb->prepare(
-					"`extra` LIKE '%%%s%%' AND",
-					$search_term
+					'`extra` LIKE %s AND',
+					$like
 				);
 				break;
 			case 'content':
 				$prepared_sql = $wpdb->prepare(
-					"`message` LIKE '%%%s%%' AND",
-					$search_term
+					'`message` LIKE %s AND',
+					$like
 				);
 				break;
 			case 'subject':
 				$prepared_sql = $wpdb->prepare(
-					"`subject` LIKE '%%%s%%' AND",
-					$search_term
+					'`subject` LIKE %s AND',
+					$like
 				);
 				break;
 			default:
 				$prepared_sql = $wpdb->prepare(
-					"( `subject` LIKE '%%%s%%' OR `message` LIKE '%%%s%%' OR `extra` LIKE '%%%s%%' ) AND",
-					$search_term,
-					$search_term,
-					$search_term
+					'( `subject` LIKE %s OR `message` LIKE %s OR `extra` LIKE %s ) AND',
+					$like,
+					$like,
+					$like
 				);
 		}
 
@@ -624,7 +677,7 @@ class Event_Model {
 
 			$row['source']       = isset( $extra['source'] ) ? $extra['source'] : __( 'N/A', 'gravitysmtp' );
 			$row['email_counts'] = $this->get_email_counts( $extra );
-			$row['can_resend']   = empty( $extra['message_truncated'] ) && empty( $extra['message_omitted'] ) && ( empty( $extra['attachments'] ) || ( ! empty( $extra['attachments_saved'] ) ) );
+			$row['can_resend']   = empty( $extra['message_truncated'] ) && empty( $extra['message_omitted'] ) && empty( $extra['attachments_incomplete'] ) && ( empty( $extra['attachments'] ) || ( ! empty( $extra['attachments_saved'] ) ) );
 
 			if ( $hydrator ) {
 				$rows[ $idx ] = $hydrator->hydrate( $row );

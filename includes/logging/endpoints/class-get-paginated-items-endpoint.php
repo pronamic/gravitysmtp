@@ -2,6 +2,7 @@
 
 namespace Gravity_Forms\Gravity_SMTP\Logging\Endpoints;
 
+use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Enums\Integration_Enum;
 use Gravity_Forms\Gravity_SMTP\Enums\Status_Enum;
 use Gravity_Forms\Gravity_SMTP\Models\Event_Model;
@@ -61,10 +62,6 @@ class Get_Paginated_Items_Endpoint extends Endpoint {
 			$max_date = htmlspecialchars( $max_date );
 		}
 
-		if ( ! empty( $search_term ) ) {
-			$search_term = htmlspecialchars( $search_term );
-		}
-
 		if ( ! empty( $search_type ) ) {
 			$search_type = htmlspecialchars( $search_type );
 		}
@@ -78,15 +75,12 @@ class Get_Paginated_Items_Endpoint extends Endpoint {
 		}
 
 		$requested_page = intval( $requested_page );
-		$offset         = ( $requested_page - 1 ) * $per_page;
 
 		if ( ! $max_date ) {
 			$max_date = date( 'Y-m-d H:i:s', time() );
 		}
 
-		if ( empty( $per_page ) ) {
-			$per_page = 20;
-		}
+		$per_page = Save_Plugin_Settings_Endpoint::sanitize_per_page( $per_page );
 
 		if ( ! is_array( $filters ) || empty( $filters ) ) {
 			$filters = array();

@@ -5,6 +5,8 @@ namespace Gravity_Forms\Gravity_SMTP\Apps\Config;
 use Gravity_Forms\Gravity_SMTP\Apps\App_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Connectors\Connector_Service_Provider;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
+use Gravity_Forms\Gravity_SMTP\Users\Roles;
 use Gravity_Forms\Gravity_Tools\Config;
 
 class Email_Log_Single_Config extends Config {
@@ -18,7 +20,7 @@ class Email_Log_Single_Config extends Config {
 			return false;
 		}
 
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
@@ -172,6 +174,12 @@ class Email_Log_Single_Config extends Config {
 		$id = filter_input( INPUT_GET, 'event_id', FILTER_SANITIZE_NUMBER_INT );
 
 		if ( empty( $id ) ) {
+			return array();
+		}
+
+		// Full details are restricted to detail viewers; list-only viewers
+		// must not receive them through the page configuration.
+		if ( ! current_user_can( Roles::VIEW_EMAIL_LOG_DETAILS ) ) {
 			return array();
 		}
 

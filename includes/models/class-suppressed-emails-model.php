@@ -180,7 +180,7 @@ class Suppressed_Emails_Model {
 		$sql = "SELECT COUNT(1) as 'count' FROM $table_name $search_clause;";
 		$results = $wpdb->get_row( $sql, ARRAY_A );
 
-		return $results['count'];
+		return (int) $results['count'];
 	}
 
 	public function format_as_data_rows( $data ) {

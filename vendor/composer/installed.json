@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "gravityforms/gravity-tools",
-            "version": "0.4.14",
-            "version_normalized": "0.4.14.0",
+            "version": "0.4.15",
+            "version_normalized": "0.4.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gravityforms/gravity-tools.git",
-                "reference": "38c993edb6e296296265de4f1eae2b6e297dd224"
+                "reference": "90bdd6bd7b52b68f28a269fcd9da701ef1f76004"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gravityforms/gravity-tools/zipball/38c993edb6e296296265de4f1eae2b6e297dd224",
-                "reference": "38c993edb6e296296265de4f1eae2b6e297dd224",
+                "url": "https://api.github.com/repos/gravityforms/gravity-tools/zipball/90bdd6bd7b52b68f28a269fcd9da701ef1f76004",
+                "reference": "90bdd6bd7b52b68f28a269fcd9da701ef1f76004",
                 "shasum": ""
             },
             "require-dev": {
@@ -21,8 +21,8 @@
                 "wordpress/wordpress": "dev-master",
                 "yoast/phpunit-polyfills": "4.0.0"
             },
-            "time": "2026-03-23T20:53:41+00:00",
-            "published-time": "2026-03-25T17:40:23+00:00",
+            "time": "2026-11-30T21:07:00+00:00",
+            "published-time": "2026-11-30T21:13:55+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -39,7 +39,7 @@
             ],
             "description": "PHP libraries to support Gravity Forms applications.",
             "support": {
-                "source": "https://github.com/gravityforms/gravity-tools/tree/0.4.14"
+                "source": "https://github.com/gravityforms/gravity-tools/tree/0.4.15"
             },
             "install-path": "../gravityforms/gravity-tools"
         }

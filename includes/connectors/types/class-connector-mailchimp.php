@@ -55,7 +55,7 @@ class Connector_Mailchimp extends Connector_Base {
 
 			$this->logger->log( $email, 'started', __( 'Starting email send for Mailchimp connector.', 'gravitysmtp' ) );
 
-			$this->debug_logger->log_debug( $this->wrap_debug_with_details( __FUNCTION__, $email, 'Starting email send with Mailchimp connector and the following params: ' . json_encode( $params) ) );
+			$this->debug_logger->log_debug( $this->wrap_debug_with_details( __FUNCTION__, $email, 'Starting email send with Mailchimp connector and the following params: ' . json_encode( $this->redact_request_params_for_log( $params ) ) ) );
 
 			$this->debug_logger->log_debug( $this->wrap_debug_with_details( __FUNCTION__, $email, sprintf( 'Using From Name: %s, From Email: %s', $from['name'], $from['email'] ) ) );
 
@@ -193,6 +193,25 @@ class Connector_Mailchimp extends Connector_Base {
 				'Content-Type' => 'application/json',
 			),
 		);
+	}
+
+	/**
+	 * Prepare request params for debug logging without the request body.
+	 *
+	 * The request body contains the raw API key, so it is omitted from debug
+	 * logging entirely; the remaining diagnostics (headers, from name/email)
+	 * are logged instead.
+	 *
+	 * @since 2.3.7
+	 *
+	 * @param array $params the request params.
+	 *
+	 * @return array
+	 */
+	protected function redact_request_params_for_log( $params ) {
+		unset( $params['body'] );
+
+		return $params;
 	}
 
 	/**

@@ -8,6 +8,7 @@ use Gravity_Forms\Gravity_SMTP\Connectors\Endpoints\Save_Plugin_Settings_Endpoin
 use Gravity_Forms\Gravity_SMTP\Enums\Suppression_Reason_Enum;
 use Gravity_Forms\Gravity_SMTP\Gravity_SMTP;
 use Gravity_Forms\Gravity_SMTP\Handler\Endpoints\Resend_Email_Endpoint;
+use Gravity_Forms\Gravity_SMTP\Pages\Admin_Page;
 use Gravity_Forms\Gravity_SMTP\Suppression\Endpoints\Add_Suppressed_Emails_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Suppression\Endpoints\Reactivate_Suppressed_Emails_Endpoint;
 use Gravity_Forms\Gravity_SMTP\Suppression\Suppression_Service_Provider;
@@ -20,7 +21,7 @@ class Suppression_Settings_Config extends Config {
 	protected $name               = 'gravitysmtp_admin_config';
 
 	public function should_enqueue() {
-		$page = filter_input( INPUT_GET, 'page' );
+		$page = Admin_Page::get_current_page();
 
 		if ( ! is_string( $page ) ) {
 			return false;
